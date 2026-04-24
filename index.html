@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CartPro Lite — ניהול עגלות קפה</title>
+    <meta
+      name="description"
+      content="דשבורד לניהול עגלות קפה: מכירות, מלאי, עגלות, התראות ורווחיות. עובד מקומית ללא שרת."
+    />
+    <meta name="theme-color" content="#0b1220" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <div class="logo" aria-hidden="true">CP</div>
+          <div class="brand-text">
+            <div class="title">CartPro Lite</div>
+            <div class="subtitle">ניהול עגלות קפה · עובד על המחשב שלך (localStorage)</div>
+          </div>
+        </div>
+
+        <div class="top-actions">
+          <button class="btn btn-ghost" id="btnResetDemo" type="button">איפוס לדאטה דמו</button>
+          <button class="btn btn-primary" id="btnAddSale" type="button">+ הוסף מכירה</button>
+          <button class="btn" id="btnAddProduct" type="button">+ מוצר</button>
+          <button class="btn" id="btnAddCart" type="button">+ עגלה</button>
+        </div>
+      </header>
+
+      <div class="error-banner" id="errorBanner" hidden>
+        <div class="error-title">משהו נשבר בהרצה</div>
+        <div class="error-desc" id="errorBannerText"></div>
+        <div class="error-actions">
+          <button class="btn btn-ghost" id="btnDismissError" type="button">הסתר</button>
+        </div>
+      </div>
+
+      <main class="grid">
+        <section class="kpis">
+          <div class="card kpi">
+            <div class="kpi-label">צמיחה (7 ימים)</div>
+            <div class="kpi-value" id="kpiGrowth">—</div>
+            <div class="kpi-sub" id="kpiGrowthSub">—</div>
+          </div>
+          <div class="card kpi">
+            <div class="kpi-label">הכנסות שבועיות</div>
+            <div class="kpi-value" id="kpiWeeklyRevenue">—</div>
+            <div class="kpi-sub" id="kpiWeeklyRevenueSub">—</div>
+          </div>
+          <div class="card kpi">
+            <div class="kpi-label">עגלות פעילות</div>
+            <div class="kpi-value" id="kpiActiveCarts">—</div>
+            <div class="kpi-sub">מתוך <span id="kpiTotalCarts">—</span> עגלות</div>
+          </div>
+          <div class="card kpi">
+            <div class="kpi-label">מכירות היום</div>
+            <div class="kpi-value" id="kpiTodaySales">—</div>
+            <div class="kpi-sub" id="kpiTodaySalesSub">—</div>
+          </div>
+          <div class="card kpi">
+            <div class="kpi-label">שולי רווח</div>
+            <div class="kpi-value" id="kpiMargin">—</div>
+            <div class="kpi-sub" id="kpiMarginSub">—</div>
+          </div>
+        </section>
+
+        <section class="card span-2">
+          <div class="card-header">
+            <div>
+              <div class="card-title">הכנסות ועלויות שבועיות</div>
+              <div class="card-subtitle">7 ימים אחרונים לפי תאריך</div>
+            </div>
+            <div class="pill" id="pillWeekRange">—</div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chartRevenue" height="110"></canvas>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">התפלגות מלאי</div>
+              <div class="card-subtitle">כמות פריטים לפי קטגוריה</div>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chartInventory" height="160"></canvas>
+          </div>
+        </section>
+
+        <section class="card span-2">
+          <div class="card-header">
+            <div>
+              <div class="card-title">ביצועי עגלות מובילות</div>
+              <div class="card-subtitle">הכנסה ב־30 ימים אחרונים</div>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chartTopCarts" height="120"></canvas>
+          </div>
+        </section>
+
+        <section class="card span-2">
+          <div class="card-header">
+            <div>
+              <div class="card-title">התראות</div>
+              <div class="card-subtitle">מלאי נמוך · פג תוקף בקרוב</div>
+            </div>
+            <div class="pill">
+              <span id="alertsCount">0</span>
+            </div>
+          </div>
+          <div id="alertsList" class="alerts"></div>
+        </section>
+
+        <section class="card span-2">
+          <div class="card-header">
+            <div>
+              <div class="card-title">מוצרים</div>
+              <div class="card-subtitle">עדכון מלאי/מחירים, ומעקב על ספי התראה</div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="table" id="productsTable">
+              <thead>
+                <tr>
+                  <th>מוצר</th>
+                  <th>קטגוריה</th>
+                  <th>יחידה</th>
+                  <th>עלות</th>
+                  <th>מחיר</th>
+                  <th>במלאי</th>
+                  <th>סף נמוך</th>
+                  <th>תפוגה</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <dialog class="modal" id="modalSale">
+      <form method="dialog" class="modal-card" id="formSale">
+        <div class="modal-header">
+          <div>
+            <div class="modal-title">הוספת מכירה</div>
+            <div class="modal-subtitle">מוריד מלאי אוטומטית ומעדכן KPI</div>
+          </div>
+          <button class="icon-btn" value="cancel" aria-label="סגור" type="submit">✕</button>
+        </div>
+
+        <div class="form-grid">
+          <label class="field">
+            <span>עגלה</span>
+            <select id="saleCartId" required></select>
+          </label>
+          <label class="field">
+            <span>תאריך</span>
+            <input id="saleDate" type="date" required />
+          </label>
+          <label class="field span-2">
+            <span>פריטים</span>
+            <div class="sale-items" id="saleItems"></div>
+            <button class="btn btn-ghost" id="btnAddSaleLine" type="button">+ הוסף שורה</button>
+          </label>
+        </div>
+
+        <div class="modal-footer">
+          <div class="muted">טיפ: אם אין מוצר מתאים, צור אותו קודם.</div>
+          <div class="row">
+            <button class="btn" value="cancel" type="submit">ביטול</button>
+            <button class="btn btn-primary" id="btnSubmitSale" type="button">שמור מכירה</button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="modal" id="modalProduct">
+      <form method="dialog" class="modal-card" id="formProduct">
+        <div class="modal-header">
+          <div>
+            <div class="modal-title">מוצר חדש</div>
+            <div class="modal-subtitle">משמש למלאי, תמחור והתראות</div>
+          </div>
+          <button class="icon-btn" value="cancel" aria-label="סגור" type="submit">✕</button>
+        </div>
+
+        <div class="form-grid">
+          <label class="field span-2">
+            <span>שם מוצר</span>
+            <input id="productName" type="text" placeholder="לדוגמה: מאפין שוקולד" required />
+          </label>
+          <label class="field">
+            <span>קטגוריה</span>
+            <select id="productCategory">
+              <option value="מוצרי חלב">מוצרי חלב</option>
+              <option value="קפה">קפה</option>
+              <option value="תוספות">תוספות</option>
+              <option value="כלים">כלים</option>
+              <option value="מאפים">מאפים</option>
+              <option value="אחר">אחר</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>יחידה</span>
+            <select id="productUnit">
+              <option value="יח׳">יח׳</option>
+              <option value="ק״ג">ק״ג</option>
+              <option value="ל׳">ל׳</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>עלות ליחידה</span>
+            <input id="productCost" type="number" min="0" step="0.01" value="0" />
+          </label>
+          <label class="field">
+            <span>מחיר ליחידה</span>
+            <input id="productPrice" type="number" min="0" step="0.01" value="0" />
+          </label>
+          <label class="field">
+            <span>כמות במלאי</span>
+            <input id="productStock" type="number" min="0" step="0.01" value="0" />
+          </label>
+          <label class="field">
+            <span>סף נמוך</span>
+            <input id="productLowThreshold" type="number" min="0" step="0.01" value="10" />
+          </label>
+          <label class="field span-2">
+            <span>תאריך תפוגה (אופציונלי)</span>
+            <input id="productExpiry" type="date" />
+          </label>
+        </div>
+
+        <div class="modal-footer">
+          <div></div>
+          <div class="row">
+            <button class="btn" value="cancel" type="submit">ביטול</button>
+            <button class="btn btn-primary" id="btnSubmitProduct" type="button">הוסף מוצר</button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="modal" id="modalCart">
+      <form method="dialog" class="modal-card" id="formCart">
+        <div class="modal-header">
+          <div>
+            <div class="modal-title">עגלה חדשה</div>
+            <div class="modal-subtitle">לפי עגלה מחשבים ביצועים ורווחיות</div>
+          </div>
+          <button class="icon-btn" value="cancel" aria-label="סגור" type="submit">✕</button>
+        </div>
+
+        <div class="form-grid">
+          <label class="field span-2">
+            <span>שם עגלה</span>
+            <input id="cartName" type="text" placeholder="לדוגמה: עגלה 7" required />
+          </label>
+          <label class="field">
+            <span>סטטוס</span>
+            <select id="cartStatus">
+              <option value="active">פעילה</option>
+              <option value="inactive">לא פעילה</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>אזור</span>
+            <input id="cartRegion" type="text" placeholder="Tel Aviv / Jerusalem / ... " />
+          </label>
+        </div>
+
+        <div class="modal-footer">
+          <div></div>
+          <div class="row">
+            <button class="btn" value="cancel" type="submit">ביטול</button>
+            <button class="btn btn-primary" id="btnSubmitCart" type="button">הוסף עגלה</button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
+    <template id="tplSaleLine">
+      <div class="sale-line">
+        <select class="sale-product" required></select>
+        <input class="sale-qty" type="number" min="0.01" step="0.01" value="1" required />
+        <button class="icon-btn sale-remove" type="button" aria-label="הסר שורה">🗑</button>
+      </div>
+    </template>
+
+    <script src="./app.js" defer></script>
+  </body>
+</html>
